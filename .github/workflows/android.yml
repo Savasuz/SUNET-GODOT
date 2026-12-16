@@ -19,6 +19,7 @@ jobs:
           test -d "$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms"
           ls "$ANDROID_HOME/build-tools"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Install Godot and templates
         run: |
           curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o godot.zip
@@ -45,6 +46,7 @@ jobs:
       - name: Import and export
         run: |
           godot --headless --editor --path . --import
+          godot --headless --path . --quit-after 5
           export GODOT_ANDROID_KEYSTORE_DEBUG="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASS=android
@@ -52,10 +54,11 @@ jobs:
           sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
           unset GODOT_ANDROID_KEYSTORE_DEBUG GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASS
           sed -i '/^keystore\/debug/d' export_presets.cfg
+          printf '\ncustom_template/debug="%s"\ncustom_template/release="%s"\n' "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk" "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk" >> export_presets.cfg
           ls -lh ~/.local/share/godot/export_templates/4.4.1.stable/android* 
           cat export_presets.cfg
           "$ANDROID_HOME/platform-tools/adb" start-server
-          godot --headless --verbose --path . --export-debug Android build/unsigned.apk
+          godot --headless --verbose --path . --export-debug Android "$PWD/build/unsigned.apk"
           TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$TOOLS/zipalign" -f 4 build/unsigned.apk build/aligned.apk
           "$TOOLS/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out build/SUNET.apk build/aligned.apk
