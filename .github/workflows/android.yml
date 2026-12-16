@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p assets
           for file in apple.webp thimbles.webp kamikaze.webp swamp.webp apple-medallion.webp lily-pad.webp thimble-cup.webp id-searching.json rules-api.json rules-play.json rules-recording.json snow.json notification-bell.json telegram-modal.json profile-claus.json Assalomu%20Aleykum%21.mp3 Ruscha%20shartlar.mp3 Inglizcha%20shartlar.mp3; do
+            echo "Fetching $file"
             curl -fL --retry 3 "https://raw.githubusercontent.com/Savasuz/SavasHack/565a22c49573c68dcfce19c3c69abdb45385b2a3/assets/$file" -o "assets/$file"
           done
           mv assets/Assalomu%20Aleykum%21.mp3 "assets/Assalomu Aleykum!.mp3"
