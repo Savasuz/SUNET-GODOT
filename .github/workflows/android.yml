@@ -47,7 +47,8 @@ jobs:
           godot --headless --editor --path . --import
           export GODOT_ANDROID_KEYSTORE_DEBUG="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASS=android
+          printf '\nkeystore/debug="%s"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\n' "$HOME/.android/debug.keystore" >> export_presets.cfg
           godot --headless --path . --export-debug Android build/SUNET.apk
           test -s build/SUNET.apk
       - uses: actions/upload-artifact@v4
