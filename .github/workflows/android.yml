@@ -49,7 +49,14 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASS=android
           printf '\nkeystore/debug="%s"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\n' "$HOME/.android/debug.keystore" >> export_presets.cfg
-          godot --headless --path . --export-debug Android build/SUNET.apk
+          sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
+          unset GODOT_ANDROID_KEYSTORE_DEBUG GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASS
+          sed -i '/^keystore\/debug/d' export_presets.cfg
+          godot --headless --path . --export-debug Android build/unsigned.apk
+          TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$TOOLS/zipalign" -f 4 build/unsigned.apk build/aligned.apk
+          "$TOOLS/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out build/SUNET.apk build/aligned.apk
+          "$TOOLS/apksigner" verify build/SUNET.apk
           test -s build/SUNET.apk
       - uses: actions/upload-artifact@v4
         with:
