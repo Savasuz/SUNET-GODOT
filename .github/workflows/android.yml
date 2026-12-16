@@ -52,7 +52,10 @@ jobs:
           sed -i 's/package\/signed=true/package\/signed=false/' export_presets.cfg
           unset GODOT_ANDROID_KEYSTORE_DEBUG GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASS
           sed -i '/^keystore\/debug/d' export_presets.cfg
-          godot --headless --path . --export-debug Android build/unsigned.apk
+          ls -lh ~/.local/share/godot/export_templates/4.4.1.stable/android* 
+          cat export_presets.cfg
+          "$ANDROID_HOME/platform-tools/adb" start-server
+          godot --headless --verbose --path . --export-debug Android build/unsigned.apk
           TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$TOOLS/zipalign" -f 4 build/unsigned.apk build/aligned.apk
           "$TOOLS/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out build/SUNET.apk build/aligned.apk
