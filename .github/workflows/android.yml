@@ -32,9 +32,21 @@ jobs:
           keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 10000
           printf 'export/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$JAVA_HOME" "$HOME/.android/debug.keystore" > ~/.config/godot/editor_settings-4.4.tres.tmp
           { printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'; cat ~/.config/godot/editor_settings-4.4.tres.tmp; } > ~/.config/godot/editor_settings-4.4.tres
+      - name: Import original SUNET assets
+        run: |
+          mkdir -p assets
+          for file in apple.webp thimbles.webp kamikaze.webp swamp.webp apple-medallion.webp lily-pad.webp thimble-cup.webp id-searching.json rules-api.json rules-play.json rules-recording.json snow.json notification-bell.json telegram-modal.json profile-claus.json Assalomu%20Aleykum%21.mp3 Ruscha%20shartlar.mp3 Inglizcha%20shartlar.mp3; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/Savasuz/SavasHack/565a22c49573c68dcfce19c3c69abdb45385b2a3/assets/$file" -o "assets/$file"
+          done
+          mv assets/Assalomu%20Aleykum%21.mp3 "assets/Assalomu Aleykum!.mp3"
+          mv assets/Ruscha%20shartlar.mp3 "assets/Ruscha shartlar.mp3"
+          mv assets/Inglizcha%20shartlar.mp3 "assets/Ingilizcha shartlar.mp3"
       - name: Import and export
         run: |
           godot --headless --editor --path . --import
+          export GODOT_ANDROID_KEYSTORE_DEBUG="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           godot --headless --path . --export-debug Android build/SUNET.apk
           test -s build/SUNET.apk
       - uses: actions/upload-artifact@v4
