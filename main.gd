@@ -4,6 +4,7 @@ const GREEN = Color("#99FF00")
 const NAVY = Color("#0B1426")
 const GAMES = ["Apple", "Thimbles", "Kamikaze", "Swamp Land"]
 var menu: VBoxContainer
+var audio: AudioStreamPlayer
 var lang = 0
 var player_id = ""
 var words = {
@@ -22,6 +23,8 @@ func tr_ui(key: String) -> String:
 	return words[key][lang]
 
 func _ready() -> void:
+	audio = AudioStreamPlayer.new()
+	add_child(audio)
 	var bg = ColorRect.new()
 	bg.color = Color.BLACK
 	add_child(bg)
@@ -51,6 +54,7 @@ func persist() -> void:
 	config.save("user://settings.cfg")
 
 func clear_menu() -> void:
+	audio.stop()
 	for child in menu.get_children():
 		menu.remove_child(child)
 		child.queue_free()
@@ -90,10 +94,28 @@ func show_menu() -> void:
 	label_ui("● " + tr_ui("status" if player_id != "" else "offline"), 16, GREEN if player_id != "" else Color.GRAY)
 	action(tr_ui("id"), show_id, false, 44)
 	for game in GAMES:
-		action(game, show_game.bind(game), false, 88)
+		game_card(game)
 	action(tr_ui("help"), show_help)
 	action(tr_ui("rules"), show_rules, false, 44)
 	action(["UZ  •  RU  •  EN", "RU  •  EN  •  UZ", "EN  •  UZ  •  RU"][lang], change_language, false, 44)
+
+func game_card(game: String) -> void:
+	var paths = {"Apple":"apple.webp", "Thimbles":"thimbles.webp", "Kamikaze":"kamikaze.webp", "Swamp Land":"swamp.webp"}
+	var button = Button.new()
+	button.text = game
+	button.custom_minimum_size.y = 88
+	button.add_theme_font_size_override("font_size", 22)
+	var path = "res://assets/" + paths[game]
+	if ResourceLoader.exists(path):
+		button.icon = load(path)
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 110)
+	var style = StyleBoxFlat.new()
+	style.bg_color = NAVY
+	style.set_corner_radius_all(16)
+	button.add_theme_stylebox_override("normal", style)
+	button.pressed.connect(show_game.bind(game))
+	menu.add_child(button)
 
 func change_language() -> void:
 	lang = (lang + 1) % 3
@@ -134,7 +156,18 @@ func show_rules() -> void:
 	label_ui(tr_ui("rules"), 28, GREEN)
 	label_ui(tr_ui("notice"))
 	label_ui(tr_ui("format"))
+	action("▶ / ■", toggle_rules_audio)
 	action(tr_ui("back"), show_menu)
+
+func toggle_rules_audio() -> void:
+	if audio.playing:
+		audio.stop()
+		return
+	var paths = ["Assalomu Aleykum!.mp3", "Ruscha shartlar.mp3", "Ingilizcha shartlar.mp3"]
+	var path = "res://assets/" + paths[lang]
+	if ResourceLoader.exists(path):
+		audio.stream = load(path)
+		audio.play()
 
 func show_game(game: String) -> void:
 	clear_menu()
